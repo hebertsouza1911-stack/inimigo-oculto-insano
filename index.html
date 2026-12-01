@@ -201,6 +201,21 @@
     border-radius: 12px; padding: 12px 14px; font-size: .92rem; margin-bottom: 12px;
     background: rgba(255, 207, 90, .12); border: 1px solid rgba(255, 207, 90, .5); color: #ffe39a;
   }
+  .stale-box {
+    border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    background: rgba(255, 90, 90, .12); border: 2px solid var(--danger);
+  }
+  .stale-box strong { display: block; font-size: 1.08rem; line-height: 1.35; color: #fff; }
+  .stale-box p { margin: 8px 0 12px; font-size: .9rem; color: #ffc9c9; }
+  .stale-box .btn { width: 100%; }
+  .stale-top { margin-top: 18px; margin-bottom: 0; }
+  .stale-top p { margin-bottom: 0; }
+  .results-card.is-stale { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+  .old-tag {
+    font-size: .85rem; font-weight: 800; color: #ffc9c9; text-align: center;
+    border: 1px dashed var(--danger); border-radius: 12px; padding: 8px 10px; margin-bottom: 12px;
+  }
+  .btn-reset { width: 100%; margin-top: 16px; color: #ffb3b3; border-color: rgba(255, 90, 90, .45); }
   .people { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .person { min-width: 0; background: #0d0d0d; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
   .p-head { display: flex; align-items: center; gap: 10px; }
@@ -378,13 +393,24 @@
     </div>
   </section>
 
+  <div id="stale-top" class="stale-box stale-top" role="status" hidden>
+    <strong>⚠️ A lista mudou. Sorteie de novo para gerar links novos.</strong>
+    <p>O sorteio antigo foi recolhido. Se você voltar a lista exatamente como era, ele volta ao normal.</p>
+  </div>
+
   <button id="draw" class="btn btn-big" type="button">🎲 Sortear</button>
 
   <section id="results" class="card results-card" hidden>
     <h2><span class="step">4</span> Manda pra galera</h2>
     <p class="hint">Cada link só revela o resultado de quem recebeu. Bota o WhatsApp de cada um (opcional) e o botão abre direto a conversa da pessoa. O telefone fica só neste navegador, nunca vai no link.</p>
-    <div id="stale" class="banner" hidden>⚠️ Você mexeu na lista ou nos detalhes depois de sortear. Esses links são do sorteio antigo. Sorteia de novo.</div>
+    <div id="stale" class="stale-box" hidden>
+      <strong>⚠️ A lista mudou. Sorteie de novo para gerar links novos.</strong>
+      <p>Os links do sorteio antigo foram recolhidos pra ninguém mandar por engano.</p>
+      <button id="toggle-old" class="btn btn-sm btn-ghost" type="button" aria-controls="results-body">Ver sorteio antigo</button>
+    </div>
     <div id="local-file" class="banner" hidden>⚠️ Você abriu o arquivo direto do computador, então esses links só funcionam aqui. Publica no GitHub Pages e sorteia lá.</div>
+    <div id="results-body">
+    <p id="old-tag" class="old-tag" hidden>📦 Sorteio antigo, aberto só pra reenviar. Não bate com a lista atual.</p>
     <div class="queue">
       <button id="send-next" class="btn btn-wa btn-next" type="button">Enviar para o próximo</button>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
@@ -392,6 +418,8 @@
     </div>
     <ul id="people" class="people"></ul>
     <p id="meta" class="meta"></p>
+    </div>
+    <button id="reset" class="btn btn-sm btn-ghost btn-reset" type="button">🗑️ Apagar sorteio e começar do zero</button>
   </section>
 
   <p class="footer">Tudo roda no seu navegador. Nada vai pra servidor nenhum.</p>
@@ -652,9 +680,44 @@
     }));
   }
 
+  // Se a lista, as restrições ou os detalhes mudaram depois do sorteio, recolhe os
+  // resultados antigos. Voltando tudo como era, a assinatura bate e eles voltam.
+  let showOld = false;
   function renderStale() {
+    const r = state.result;
+    const stale = !!r && r.sig !== signature();
+    if (!stale) showOld = false;
+    const hideBody = stale && !showOld;
+    $('#stale').hidden = !stale;
+    $('#stale-top').hidden = !stale;
+    $('#results').classList.toggle('is-stale', stale);
+    $('#results-body').hidden = hideBody;
+    $('#results-body').inert = hideBody;
+    $('#old-tag').hidden = !(stale && showOld);
+    $('#toggle-old').textContent = showOld ? 'Esconder sorteio antigo' : 'Ver sorteio antigo';
+    $('#toggle-old').setAttribute('aria-expanded', String(showOld));
+    $('#draw').textContent = r ? '🎲 Sortear de novo' : '🎲 Sortear';
+  }
+
+  const sentNames = () => {
+    const r = state.result;
+    return r ? r.links.filter((l) => r.sent && r.sent[l.name]).map((l) => l.name) : [];
+  };
+
+  function resetDraw() {
     if (!state.result) return;
-    $('#stale').hidden = state.result.sig === signature();
+    const sent = sentNames();
+    const msg = 'Apagar o sorteio e começar do zero?\n\nOs links e as marcações de enviado somem daqui. ' +
+      'A lista, os detalhes e os telefones continuam salvos.' +
+      (sent.length ? `\n\nAtenção: ${sent.join(', ')} ${sent.length === 1 ? 'já recebeu' : 'já receberam'} link. ` +
+        'Esses links continuam abrindo o resultado antigo, então avisa a galera.' : '');
+    if (!confirm(msg)) return;
+    state.result = null;
+    showOld = false;
+    save();
+    renderResults();
+    toast('Sorteio apagado. Telefones guardados.');
+    $('#draw').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function waMessage(name, url) {
@@ -760,7 +823,7 @@
     const r = state.result;
     $('#results').hidden = !r;
     cards.clear();
-    if (!r) return;
+    if (!r) { renderStale(); return; }
     $('#local-file').hidden = location.protocol !== 'file:';
     r.sent = r.sent || {};
     $('#people').replaceChildren(...r.links.map(({ name, url }, i) => {
@@ -864,8 +927,8 @@
     const names = currentNames();
     if (names.length < 3) return toast('Inimigo oculto com menos de 3 é só briga. Bota mais gente.');
 
-    if (state.result && state.result.sig !== undefined &&
-        !confirm('Sortear de novo invalida TODOS os links que você já mandou. Bora mesmo?')) return;
+    const sent = sentNames();
+    if (sent.length && !confirm(`Quem já recebeu vai precisar receber o link novo.\n\nJá receberam: ${sent.join(', ')}.\n\nSortear de novo?`)) return;
 
     const idx = new Map(names.map((n, i) => [key(n), i]));
     const blocked = new Set();
@@ -948,6 +1011,12 @@
 
     $('#draw').addEventListener('click', doDraw);
     $('#send-next').addEventListener('click', sendNext);
+    $('#reset').addEventListener('click', resetDraw);
+    $('#toggle-old').addEventListener('click', () => {
+      showOld = !showOld;
+      renderStale();
+      if (showOld) $('#results-body').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     renderNames();
     renderResults();
   }
