@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a0f63"/>
+      <stop offset="1" stop-color="#0c0613"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g id="mascote">
+    <!-- chifres -->
+    <path d="M136 206 L112 118 L196 190 Z" fill="#ff2e88"/>
+    <path d="M376 206 L400 118 L316 190 Z" fill="#ff2e88"/>
+    <!-- laço -->
+    <ellipse cx="222" cy="178" rx="40" ry="24" transform="rotate(-24 222 178)" fill="#c6ff00"/>
+    <ellipse cx="290" cy="178" rx="40" ry="24" transform="rotate(24 290 178)" fill="#c6ff00"/>
+    <!-- caixa -->
+    <rect x="140" y="252" width="232" height="168" rx="18" fill="#7b2cff"/>
+    <rect x="120" y="196" width="272" height="68" rx="16" fill="#a066ff"/>
+    <rect x="238" y="196" width="36" height="224" fill="#c6ff00"/>
+    <!-- olhos -->
+    <ellipse cx="190" cy="324" rx="28" ry="24" fill="#fff"/>
+    <ellipse cx="322" cy="324" rx="28" ry="24" fill="#fff"/>
+    <circle cx="198" cy="330" r="11" fill="#0c0613"/>
+    <circle cx="314" cy="330" r="11" fill="#0c0613"/>
+    <path d="M158 290 L222 308" stroke="#0c0613" stroke-width="12" stroke-linecap="round"/>
+    <path d="M354 290 L290 308" stroke="#0c0613" stroke-width="12" stroke-linecap="round"/>
+    <!-- sorriso -->
+    <path d="M196 376 L220 392 L244 376 L268 392 L292 376 L316 392" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>
