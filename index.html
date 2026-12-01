@@ -210,7 +210,27 @@
     font-family: var(--display); color: #0a0a0a;
   }
   .p-name { font-weight: 800; font-size: 1.05rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .sent { font-size: .78rem; font-weight: 800; color: var(--lime); white-space: nowrap; }
+  .sent {
+    all: unset; cursor: pointer;
+    font-size: .78rem; font-weight: 800; color: var(--pink); white-space: nowrap;
+    padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(230, 184, 0, .4);
+  }
+  .sent:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .p-phone { margin-top: 10px; }
+  .p-phone input { padding: 10px 12px; font-size: .95rem; }
+  .p-phone input.bad { border-color: var(--danger); }
+  .p-phone small { display: block; font-size: .8rem; color: var(--muted); margin-top: 4px; }
+  .p-phone small.bad { color: var(--danger); }
+  .queue {
+    position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 5;
+    background: #0d0d0d; border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px; margin-bottom: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, .65);
+  }
+  .btn-next { width: 100%; min-height: 52px; font-size: 1.02rem; }
+  .btn-next:disabled { background: #262626; color: var(--muted); cursor: default; }
+  .progress { height: 6px; background: #262626; border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--pink); transition: width .3s; }
+  .queue-info { margin: 6px 2px 0; font-size: .85rem; color: var(--muted); text-align: center; }
   .p-link {
     display: block; margin: 10px 0;
     font: 12px/1.4 ui-monospace, "Cascadia Code", Menlo, monospace;
@@ -362,9 +382,14 @@
 
   <section id="results" class="card results-card" hidden>
     <h2><span class="step">4</span> Manda pra galera</h2>
-    <p class="hint">Cada link só revela o resultado de quem recebeu. Manda pra pessoa certa, hein.</p>
+    <p class="hint">Cada link só revela o resultado de quem recebeu. Bota o WhatsApp de cada um (opcional) e o botão abre direto a conversa da pessoa. O telefone fica só neste navegador, nunca vai no link.</p>
     <div id="stale" class="banner" hidden>⚠️ Você mexeu na lista ou nos detalhes depois de sortear. Esses links são do sorteio antigo. Sorteia de novo.</div>
     <div id="local-file" class="banner" hidden>⚠️ Você abriu o arquivo direto do computador, então esses links só funcionam aqui. Publica no GitHub Pages e sorteia lá.</div>
+    <div class="queue">
+      <button id="send-next" class="btn btn-wa btn-next" type="button">Enviar para o próximo</button>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="queue-info" class="queue-info"></p>
+    </div>
     <ul id="people" class="people"></ul>
     <p id="meta" class="meta"></p>
   </section>
@@ -533,10 +558,12 @@
   }
 
   // ---------- estado ----------
-  let state = { raw: '', rules: [], valor: '', data: '', local: '', result: null };
+  // phones: telefones normalizados por nome. Só ficam no localStorage do organizador.
+  let state = { raw: '', rules: [], valor: '', data: '', local: '', result: null, phones: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved && typeof saved === 'object') state = { ...state, ...saved };
+    if (!state.phones || typeof state.phones !== 'object') state.phones = {};
   } catch (_) { /* sem storage, sem drama */ }
   const save = () => {
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {}
@@ -664,9 +691,75 @@
     }
   }
 
+  // ---------- telefones ----------
+  // Aceita "(32) 99999-9999", "32999999999", "+55 32 99999-9999", "032 99999-9999"
+  // e devolve "55DDDNÚMERO". Devolve null se não parecer um número brasileiro.
+  function normalizePhone(input) {
+    let d = String(input || '').replace(/\D/g, '');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('0') && (d.length === 11 || d.length === 12)) d = d.slice(1);
+    if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+    if (d.length !== 10 && d.length !== 11) return null;
+    if (!/^[1-9]{2}/.test(d)) return null;
+    if (d.length === 11 && d[2] !== '9') return null;   // celular: 9 dígitos começando com 9
+    if (d.length === 10 && !/[2-5]/.test(d[2])) return null; // fixo: 8 dígitos começando com 2-5
+    return '55' + d;
+  }
+  const formatPhone = (n) => {
+    const d = n.slice(2);
+    const local = d.length === 11 ? `${d.slice(2, 7)}-${d.slice(7)}` : `${d.slice(2, 6)}-${d.slice(6)}`;
+    return `+55 (${d.slice(0, 2)}) ${local}`;
+  };
+  const phoneOf = (name) => state.phones[key(name)] || '';
+  const waUrl = (name, url) => `https://wa.me/${phoneOf(name)}?text=` + encodeURIComponent(waMessage(name, url));
+
+  // referências dos cartões, pra atualizar sem redesenhar a lista
+  const cards = new Map();
+
+  function setSent(name, value) {
+    const r = state.result;
+    if (value) r.sent[name] = true;
+    else delete r.sent[name];
+    save();
+    updateQueue();
+  }
+
+  function updateQueue() {
+    const r = state.result;
+    if (!r) return;
+    cards.forEach((c, name) => {
+      c.sent.hidden = !r.sent[name];
+      c.wa.href = waUrl(name, c.url);
+    });
+    const total = r.links.length;
+    const done = r.links.filter((l) => r.sent[l.name]).length;
+    const next = r.links.find((l) => !r.sent[l.name]);
+    const btn = $('#send-next');
+    $('#progress-bar').style.width = `${(done / total) * 100}%`;
+    if (next) {
+      btn.disabled = false;
+      btn.textContent = `Enviar para o próximo: ${next.name}`;
+      $('#queue-info').textContent = `${done} de ${total} já receberam · ` +
+        (phoneOf(next.name) ? `abre direto a conversa de ${next.name}` : `${next.name} tá sem telefone, você escolhe a conversa`);
+    } else {
+      btn.disabled = true;
+      btn.textContent = 'Todo mundo recebeu 🎉';
+      $('#queue-info').textContent = `${total} de ${total}. Agora é só esperar o caos.`;
+    }
+  }
+
+  function sendNext() {
+    const r = state.result;
+    const next = r && r.links.find((l) => !r.sent[l.name]);
+    if (!next) return toast('Todo mundo já recebeu 🎉');
+    window.open(waUrl(next.name, next.url), '_blank', 'noopener');
+    setSent(next.name, true);
+  }
+
   function renderResults() {
     const r = state.result;
     $('#results').hidden = !r;
+    cards.clear();
     if (!r) return;
     $('#local-file').hidden = location.protocol !== 'file:';
     r.sent = r.sent || {};
@@ -683,11 +776,49 @@
       const nm = document.createElement('span');
       nm.className = 'p-name';
       nm.textContent = name;
-      const sent = document.createElement('span');
+      const sent = document.createElement('button');
+      sent.type = 'button';
       sent.className = 'sent';
       sent.textContent = '✓ enviado';
-      sent.hidden = !r.sent[name];
+      sent.title = 'Toque pra desmarcar';
+      sent.addEventListener('click', () => {
+        setSent(name, false);
+        toast(`${name} voltou pra fila.`);
+      });
       head.append(av, nm, sent);
+
+      const phoneBox = document.createElement('div');
+      phoneBox.className = 'p-phone';
+      const ph = document.createElement('input');
+      ph.type = 'tel';
+      ph.inputMode = 'tel';
+      ph.autocomplete = 'off';
+      ph.maxLength = 25;
+      ph.placeholder = 'WhatsApp (opcional)';
+      ph.setAttribute('aria-label', `WhatsApp de ${name} (opcional)`);
+      const msg = document.createElement('small');
+      const showPhone = (final) => {
+        const raw = ph.value.trim();
+        const n = raw ? normalizePhone(raw) : '';
+        if (n) state.phones[key(name)] = n;
+        else delete state.phones[key(name)];
+        const bad = n === null && final;
+        ph.classList.toggle('bad', bad);
+        msg.classList.toggle('bad', bad);
+        msg.textContent = n ? `Vai direto pra ${formatPhone(n)}` : bad ? 'Número estranho. Ex.: (32) 99999-9999' : '';
+        msg.hidden = !msg.textContent;
+        if (n && final) ph.value = formatPhone(n);
+        save();
+        updateQueue();
+      };
+      if (phoneOf(name)) {
+        ph.value = formatPhone(phoneOf(name));
+        msg.textContent = `Vai direto pra ${formatPhone(phoneOf(name))}`;
+      }
+      msg.hidden = !msg.textContent;
+      ph.addEventListener('input', () => showPhone(false));
+      ph.addEventListener('blur', () => showPhone(true));
+      phoneBox.append(ph, msg);
 
       const link = document.createElement('code');
       link.className = 'p-link';
@@ -697,15 +828,10 @@
       actions.className = 'p-actions';
       const wa = document.createElement('a');
       wa.className = 'btn btn-sm btn-wa';
-      wa.href = 'https://wa.me/?text=' + encodeURIComponent(waMessage(name, url));
       wa.target = '_blank';
       wa.rel = 'noopener';
       wa.textContent = 'Enviar no WhatsApp';
-      wa.addEventListener('click', () => {
-        r.sent[name] = true;
-        sent.hidden = false;
-        save();
-      });
+      wa.addEventListener('click', () => setSent(name, true));
       const cp = document.createElement('button');
       cp.type = 'button';
       cp.className = 'btn btn-sm btn-copy';
@@ -714,9 +840,7 @@
         if (await copyText(url)) {
           cp.textContent = 'Copiado! ✓';
           cp.classList.add('ok');
-          r.sent[name] = true;
-          sent.hidden = false;
-          save();
+          setSent(name, true);
           setTimeout(() => { cp.textContent = 'Copiar link'; cp.classList.remove('ok'); }, 1800);
         } else {
           toast('Não rolou copiar. Segura o dedo no link e copia na mão.');
@@ -724,12 +848,14 @@
       });
       actions.append(wa, cp);
 
-      li.append(head, link, actions);
+      cards.set(name, { sent, wa, url });
+      li.append(head, phoneBox, link, actions);
       return li;
     }));
     const when = new Date(r.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const tries = r.tries > 5000 ? 'precisou de força bruta' : r.tries === 1 ? 'saiu de primeira' : `precisou de ${r.tries} tentativas`;
     $('#meta').textContent = `Sorteado em ${when} · ${tries}`;
+    updateQueue();
     renderStale();
   }
 
@@ -821,6 +947,7 @@
     });
 
     $('#draw').addEventListener('click', doDraw);
+    $('#send-next').addEventListener('click', sendNext);
     renderNames();
     renderResults();
   }

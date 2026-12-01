@@ -1,5 +1,5 @@
 // Troque a versão sempre que mudar algum arquivo, pra forçar atualização do cache.
-const CACHE = 'inimigo-oculto-v2';
+const CACHE = 'inimigo-oculto-v3';
 const ASSETS = [
   './',
   './index.html',
