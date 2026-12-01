@@ -306,6 +306,43 @@
   .secret { margin: 22px auto 0; max-width: 34ch; color: var(--muted); font-size: .95rem; }
   .reveal .btn-ghost { margin-top: 28px; }
 
+  /* ---------- inscrição online ---------- */
+  .share-link { margin-top: 14px; }
+  .share-link > small { display: block; font-weight: 800; font-size: .85rem; }
+  .share-link.secret { border: 1px dashed rgba(255, 90, 90, .5); border-radius: 14px; padding: 12px; }
+  .share-link.secret > small { color: #ffb3b3; }
+  .tiny { margin: 4px 0 0; font-size: .82rem; color: var(--muted); }
+  .ev-title { margin: 0; font-size: 1.05rem; }
+  .ev-title strong { color: var(--pink); }
+  .ins-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 18px 0 8px; flex-wrap: wrap; }
+  .ins-head strong { font-size: 1.05rem; }
+  .ins-head small { color: var(--muted); font-size: .8rem; }
+  .ins-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+  .ins-item { display: flex; align-items: center; gap: 10px; background: #0d0d0d; border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 12px; }
+  .ins-item div { flex: 1; min-width: 0; }
+  .ins-item b { display: block; overflow-wrap: anywhere; }
+  .ins-item small { color: var(--muted); font-size: .8rem; }
+  .ins-item .btn { min-height: 36px; padding: 6px 10px; }
+  .ins-empty { color: #777777; font-size: .9rem; font-style: italic; padding: 4px 2px; }
+  .btn-use { width: 100%; background: var(--lime); color: #0a0a0a; box-shadow: 3px 3px 0 var(--pink); }
+  .btn-use:disabled { background: #262626; color: var(--muted); box-shadow: none; cursor: default; }
+
+  .join-form, .join-done { width: 100%; max-width: 420px; margin: 26px auto 0; text-align: left; }
+  .join-help { display: block; color: var(--muted); font-size: .82rem; margin-top: 6px; }
+  .join-error {
+    margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; font-size: .92rem;
+    background: rgba(255, 90, 90, .12); border: 1px solid var(--danger); color: #ffd0d0;
+  }
+  .join-form .btn-big { margin-top: 18px; }
+  .join-done { text-align: center; animation: rise .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .done-badge {
+    width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 2.6rem; font-weight: 800;
+    background: var(--pink); color: #0a0a0a; box-shadow: 0 0 40px rgba(230, 184, 0, .45);
+  }
+  .join-done h2 { font-family: var(--display); font-weight: 400; font-size: 2rem; margin: 6px 0 8px; color: var(--lime); }
+  .join-done p { color: var(--muted); margin: 0 auto 18px; max-width: 32ch; }
+
   /* ---------- toast + confete ---------- */
   .toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
@@ -350,6 +387,38 @@
     <h1 class="logo"><span class="l1">Inimigo</span><span class="l2">Oculto</span><span class="l3">Insano</span></h1>
     <p class="tagline">Sorteia, manda o link de cada um e pronto. Nem você vai saber quem tirou quem. Nem adianta tentar.</p>
   </header>
+
+  <section id="online" class="card" hidden>
+    <h2><span class="step">0</span> Inscrição online</h2>
+    <p class="hint">Opcional. Cria o evento, manda o link no grupo e cada um se inscreve sozinho. A lista aparece aqui e vai pro sorteio com um toque.</p>
+    <div id="online-new">
+      <label for="ev-name">Nome do evento</label>
+      <input id="ev-name" type="text" maxlength="80" placeholder="Inimigo Oculto Insanos 2026">
+      <button id="ev-create" class="btn btn-ghost" type="button" style="width:100%;margin-top:12px">✨ Criar evento com inscrição</button>
+    </div>
+    <div id="online-ev" hidden>
+      <p class="ev-title">Evento: <strong id="ev-title"></strong></p>
+      <div class="share-link">
+        <small>Link de inscrição · manda no grupo</small>
+        <code id="ev-join" class="p-link"></code>
+        <div class="p-actions">
+          <a id="ev-join-wa" class="btn btn-sm btn-wa" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+          <button id="ev-join-copy" class="btn btn-sm btn-copy" type="button">Copiar link</button>
+        </div>
+      </div>
+      <div class="share-link secret">
+        <small>🔒 Link do organizador · NÃO compartilhe</small>
+        <p class="tiny">Abre esta lista em outro aparelho. Quem tiver esse link vê os telefones e apaga inscrições. Guarde num lugar seguro.</p>
+        <code id="ev-admin" class="p-link"></code>
+        <button id="ev-admin-copy" class="btn btn-sm btn-copy" type="button" style="width:100%">Copiar link do organizador</button>
+      </div>
+      <div class="ins-head"><strong id="ins-count">0 inscritos</strong><small id="ins-status"></small></div>
+      <ul id="ins-list" class="ins-list"></ul>
+      <button id="ins-use" class="btn btn-use" type="button">⬇️ Usar esta lista no sorteio</button>
+      <p id="ins-hint" class="tiny" style="text-align:center"></p>
+      <button id="ev-forget" class="btn btn-sm btn-ghost" type="button" style="width:100%;margin-top:12px">Desconectar este evento deste aparelho</button>
+    </div>
+  </section>
 
   <section class="card">
     <h2><span class="step">1</span> A galera</h2>
@@ -453,6 +522,31 @@
   <a class="btn btn-ghost" href="./">Organizar meu próprio sorteio</a>
 </main>
 
+<!-- ================= INSCRIÇÃO ================= -->
+<main id="join" class="wrap reveal" hidden>
+  <img class="club-logo" src="icons/logo-insanos.png" alt="Insanos MC" width="104" height="126">
+  <p class="kicker">INIMIGO OCULTO INSANO</p>
+  <h1 class="hi" id="join-title">Inscrição</h1>
+  <p class="sub" id="join-sub">Carregando…</p>
+
+  <form id="join-form" class="join-form" novalidate hidden>
+    <label for="join-name">Seu nome</label>
+    <input id="join-name" type="text" maxlength="40" autocomplete="name" placeholder="Como a galera te chama">
+    <label for="join-phone">WhatsApp (opcional)</label>
+    <input id="join-phone" type="tel" inputmode="tel" maxlength="25" autocomplete="tel" placeholder="(32) 99999-9999">
+    <small class="join-help">Só o organizador vê. Serve pra ele te mandar o resultado direto.</small>
+    <p id="join-error" class="join-error" role="alert" hidden></p>
+    <button id="join-submit" class="btn btn-big" type="submit">Quero participar</button>
+  </form>
+
+  <div id="join-done" class="join-done" hidden>
+    <div class="done-badge" aria-hidden="true">✓</div>
+    <h2>Você está dentro!</h2>
+    <p id="join-done-text"></p>
+    <button id="join-another" class="btn btn-sm btn-ghost" type="button">Inscrever outra pessoa</button>
+  </div>
+</main>
+
 <!-- ================= LINK QUEBRADO ================= -->
 <main id="broken" class="wrap reveal" hidden>
   <img class="club-logo" src="icons/logo-insanos.png" alt="Insanos MC" width="104" height="126">
@@ -470,6 +564,7 @@
 
   const $ = (s) => document.querySelector(s);
   const STORE = 'inimigo-oculto-insano:v1';
+  const BASE = location.href.split(/[?#]/)[0];
   const AVATAR_COLORS = ['#ececec', '#e6b800', '#bdbdbd', '#f5d76e', '#9e9e9e', '#d4af37'];
 
   // ---------- utilidades ----------
@@ -587,7 +682,8 @@
 
   // ---------- estado ----------
   // phones: telefones normalizados por nome. Só ficam no localStorage do organizador.
-  let state = { raw: '', rules: [], valor: '', data: '', local: '', result: null, phones: {} };
+  // evento: { id, codigo, nome } da inscrição online conectada neste aparelho.
+  let state = { raw: '', rules: [], valor: '', data: '', local: '', result: null, phones: {}, evento: null };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved && typeof saved === 'object') state = { ...state, ...saved };
@@ -946,7 +1042,7 @@
     const res = drawAssignment(names.length, ok);
     if (!res) return toast('Com essas restrições não tem sorteio possível 🤡 Tira alguma.');
 
-    const base = location.href.split('#')[0];
+    const base = BASE;
     const local = state.local.trim();
     state.result = {
       sig: signature(),
@@ -1012,6 +1108,7 @@
     $('#draw').addEventListener('click', doDraw);
     $('#send-next').addEventListener('click', sendNext);
     $('#reset').addEventListener('click', resetDraw);
+    initOnline();
     $('#toggle-old').addEventListener('click', () => {
       showOld = !showOld;
       renderStale();
@@ -1117,11 +1214,327 @@
     requestAnimationFrame(frame);
   }
 
+  // ---------- inscrição online (Supabase) ----------
+  // A chave é a pública (anon / publishable): pode ficar no código. O banco só aceita
+  // as funções de supabase/schema.sql; as tabelas estão fechadas por RLS.
+  const SUPABASE_URL = 'https://bmlvoawyaxqoiotwtkvw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_SFoTYWx9D3xi-VyJqRpT5w_rQVn-8cP';
+  const onlineOn = () => !!(SUPABASE_URL && SUPABASE_KEY);
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const ORG_CODE = /^[0-9a-f]{64}$/;
+
+  async function rpc(fn, args) {
+    const headers = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY };
+    // chave antiga (JWT) também vai no Authorization; a publishable vai só no apikey
+    if (SUPABASE_KEY.startsWith('eyJ')) headers.Authorization = 'Bearer ' + SUPABASE_KEY;
+    let res;
+    try {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(args) });
+    } catch (_) {
+      throw new Error('offline');
+    }
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((body && body.message) || 'erro_' + res.status);
+    return body;
+  }
+
+  // ----- organizador -----
+  let inscritos = [];
+  let pollTimer = null;
+  const POLL_MS = 5000;
+  const joinUrl = (ev) => `${BASE}?i=${ev.id}`;
+  const adminUrl = (ev) => `${BASE}?o=${ev.id}#${ev.codigo}`;
+
+  function stopPoll() {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+  function startPoll() {
+    if (pollTimer) return;
+    refreshInscritos();
+    pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') refreshInscritos();
+    }, POLL_MS);
+  }
+
+  function renderOnline() {
+    const ev = state.evento;
+    $('#online').hidden = !onlineOn();
+    if (!onlineOn()) return;
+    $('#online-new').hidden = !!ev;
+    $('#online-ev').hidden = !ev;
+    if (!ev) { stopPoll(); return; }
+    $('#ev-title').textContent = ev.nome || 'Inimigo Oculto';
+    $('#ev-join').textContent = joinUrl(ev);
+    $('#ev-admin').textContent = adminUrl(ev);
+    $('#ev-join-wa').href = 'https://wa.me/?text=' + encodeURIComponent([
+      '😈 *INIMIGO OCULTO INSANO*',
+      '',
+      `Tá rolando o ${ev.nome || 'inimigo oculto'}. Quer entrar? Se inscreve aqui:`,
+      joinUrl(ev),
+      '',
+      'Coloca seu nome e seu WhatsApp. Ninguém vê a lista, só o organizador.',
+    ].join('\n'));
+    renderInscritos();
+    startPoll();
+  }
+
+  function renderInscritos() {
+    const n = inscritos.length;
+    $('#ins-count').textContent = n === 1 ? '1 inscrito' : `${n} inscritos`;
+    const list = $('#ins-list');
+    if (!n) {
+      const li = document.createElement('li');
+      li.className = 'ins-empty';
+      li.textContent = 'Ninguém ainda. Manda o link de inscrição no grupo.';
+      list.replaceChildren(li);
+    } else {
+      list.replaceChildren(...inscritos.map((r) => {
+        const li = document.createElement('li');
+        li.className = 'ins-item';
+        const info = document.createElement('div');
+        const b = document.createElement('b');
+        b.textContent = r.nome;
+        const small = document.createElement('small');
+        small.textContent = r.whatsapp ? formatPhone(r.whatsapp) : 'sem WhatsApp';
+        info.append(b, small);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-sm btn-ghost';
+        del.textContent = 'Remover';
+        del.setAttribute('aria-label', `Remover inscrição de ${r.nome}`);
+        del.addEventListener('click', () => removeInscrito(r, del));
+        li.append(info, del);
+        return li;
+      }));
+    }
+    $('#ins-use').disabled = n < 3;
+    $('#ins-hint').textContent = n < 3 ? `Precisa de pelo menos 3 inscritos pra sortear (faltam ${3 - n}).` : '';
+  }
+
+  async function refreshInscritos() {
+    const ev = state.evento;
+    if (!ev || !onlineOn()) return;
+    try {
+      const rows = await rpc('listar_inscricoes', { p_evento: ev.id, p_codigo: ev.codigo });
+      if (state.evento !== ev) return;
+      inscritos = Array.isArray(rows) ? rows : [];
+      renderInscritos();
+      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      $('#ins-status').textContent = `atualiza sozinho · ${hora}`;
+    } catch (e) {
+      if (e.message === 'codigo_invalido') {
+        stopPoll();
+        $('#ins-status').textContent = 'Código do organizador não confere. Abre de novo o link do organizador.';
+      } else {
+        $('#ins-status').textContent = 'Sem conexão. Tentando de novo…';
+      }
+    }
+  }
+
+  async function removeInscrito(r, btn) {
+    if (!confirm(`Remover ${r.nome} da lista de inscritos?`)) return;
+    btn.disabled = true;
+    try {
+      await rpc('remover_inscricao', { p_evento: state.evento.id, p_codigo: state.evento.codigo, p_id: r.id });
+      inscritos = inscritos.filter((x) => x.id !== r.id);
+      renderInscritos();
+      toast(`${r.nome} saiu da lista.`);
+      refreshInscritos();
+    } catch (_) {
+      btn.disabled = false;
+      toast('Não deu pra remover. Confere a internet e tenta de novo.');
+    }
+  }
+
+  function useInscritos() {
+    if (inscritos.length < 3) return toast('Precisa de pelo menos 3 inscritos.');
+    const names = inscritos.map((r) => cleanName(r.nome) || r.nome);
+    const current = parseNames(state.raw).names;
+    if (current.length && current.join('\n') !== names.join('\n') &&
+        !confirm(`Trocar a lista atual (${current.length} nomes) pelos ${names.length} inscritos?`)) return;
+    state.raw = names.join('\n');
+    $('#names').value = state.raw;
+    let comTelefone = 0;
+    inscritos.forEach((r, i) => {
+      if (r.whatsapp) { state.phones[key(names[i])] = r.whatsapp; comTelefone++; }
+    });
+    save();
+    renderNames();
+    if (state.result) renderResults();
+    toast(`${names.length} nomes na lista, ${comTelefone} com WhatsApp. Agora é só sortear.`);
+    $('#names').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function createEvent() {
+    if (state.evento && !confirm('Já tem um evento conectado neste aparelho. Criar outro desconecta esse. Criar mesmo?')) return;
+    const btn = $('#ev-create');
+    btn.disabled = true;
+    btn.textContent = 'Criando…';
+    try {
+      const ev = await rpc('criar_evento', { p_nome: $('#ev-name').value.trim() });
+      state.evento = { id: ev.id, codigo: ev.codigo, nome: ev.nome };
+      inscritos = [];
+      save();
+      stopPoll();
+      renderOnline();
+      toast('Evento criado! Manda o link de inscrição no grupo.');
+    } catch (_) {
+      toast('Não deu pra criar o evento. Confere a internet e tenta de novo.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Criar evento com inscrição';
+    }
+  }
+
+  function forgetEvent() {
+    if (!confirm('Desconectar este evento deste aparelho?\n\nAs inscrições continuam salvas. Pra ver de novo, você vai precisar do link do organizador. Copiou ele?')) return;
+    state.evento = null;
+    inscritos = [];
+    stopPoll();
+    save();
+    renderOnline();
+  }
+
+  function initOnline() {
+    const copyBtn = (btnSel, textSel, label) => {
+      const btn = $(btnSel);
+      btn.addEventListener('click', async () => {
+        if (await copyText($(textSel).textContent)) {
+          btn.textContent = 'Copiado! ✓';
+          btn.classList.add('ok');
+          setTimeout(() => { btn.textContent = label; btn.classList.remove('ok'); }, 1800);
+        } else {
+          toast('Não rolou copiar. Segura o dedo no link e copia na mão.');
+        }
+      });
+    };
+    copyBtn('#ev-join-copy', '#ev-join', 'Copiar link');
+    copyBtn('#ev-admin-copy', '#ev-admin', 'Copiar link do organizador');
+    $('#ev-create').addEventListener('click', createEvent);
+    $('#ev-forget').addEventListener('click', forgetEvent);
+    $('#ins-use').addEventListener('click', useInscritos);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && pollTimer) refreshInscritos();
+    });
+    renderOnline();
+  }
+
+  // Abriu o link do organizador (?o=ID#CÓDIGO): guarda neste aparelho e tira o código da barra de endereço.
+  async function connectOrganizer(id, codigo) {
+    const nome = state.evento && state.evento.id === id ? state.evento.nome : '';
+    state.evento = { id, codigo, nome };
+    save();
+    history.replaceState(null, '', BASE);
+    if (!nome && onlineOn()) {
+      try {
+        const n = await rpc('info_evento', { p_evento: id });
+        if (n && state.evento && state.evento.id === id) { state.evento.nome = n; save(); renderOnline(); }
+      } catch (_) { /* fica sem nome */ }
+    }
+  }
+
+  // ----- tela de inscrição (?i=ID) -----
+  async function initJoin(id) {
+    document.title = 'Inscrição · Inimigo Oculto Insano';
+    const KEY = 'inimigo-oculto-insano:inscrito:' + id;
+    const fail = (msg) => {
+      $('#join-title').textContent = 'Eita.';
+      $('#join-sub').textContent = msg;
+      $('#join-form').hidden = true;
+    };
+    if (!onlineOn() || !UUID.test(id)) return fail('Esse link de inscrição não funciona. Pede o link certo pro organizador.');
+
+    let nomeEvento;
+    try {
+      nomeEvento = await rpc('info_evento', { p_evento: id });
+    } catch (_) {
+      return fail('Não consegui abrir a inscrição. Confere a internet e recarrega a página.');
+    }
+    if (!nomeEvento) return fail('Essa inscrição não existe mais. Pede o link certo pro organizador.');
+
+    $('#join-title').textContent = nomeEvento;
+    $('#join-sub').textContent = 'Coloca seu nome e entra no sorteio. Ninguém aqui vê a lista dos outros.';
+
+    const showError = (msg) => {
+      const el = $('#join-error');
+      el.textContent = msg;
+      el.hidden = !msg;
+    };
+    const showDone = (name, before) => {
+      $('#join-form').hidden = true;
+      $('#join-done').hidden = false;
+      $('#join-done-text').textContent = (before ? `Você já se inscreveu como ${name}.` : `${name}, seu nome tá na lista.`) +
+        ' Quando o organizador sortear, seu link chega pelo WhatsApp. Abre sozinho!';
+    };
+    const showForm = () => {
+      $('#join-done').hidden = true;
+      $('#join-form').hidden = false;
+      $('#join-name').value = '';
+      $('#join-phone').value = '';
+      showError('');
+      $('#join-name').focus();
+    };
+
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (_) {}
+    if (saved) showDone(saved, true);
+    else showForm();
+
+    $('#join-another').addEventListener('click', showForm);
+    $('#join-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = cleanName($('#join-name').value);
+      const rawPhone = $('#join-phone').value.trim();
+      const phone = rawPhone ? normalizePhone(rawPhone) : null;
+      if (!name) return showError('Coloca seu nome.');
+      if (rawPhone && !phone) return showError('Esse WhatsApp não parece certo. Ex.: (32) 99999-9999. Ou deixa em branco.');
+      showError('');
+      const btn = $('#join-submit');
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+      try {
+        const r = await rpc('inscrever', { p_evento: id, p_nome: name, p_whatsapp: phone });
+        if (r === 'ok') {
+          try { localStorage.setItem(KEY, name); } catch (_) {}
+          showDone(name, false);
+          if (navigator.vibrate) navigator.vibrate([30, 60, 90]);
+          confetti();
+        } else {
+          showError({
+            repetido: `Já tem "${name}" na lista. Se for você, tá tudo certo. Se for outra pessoa, coloca o sobrenome.`,
+            telefone_invalido: 'Esse WhatsApp não parece certo. Ex.: (32) 99999-9999. Ou deixa em branco.',
+            nome_invalido: 'Esse nome não rolou. Usa até 40 letras.',
+            lotado: 'A lista tá cheia. Fala com o organizador.',
+            evento_inexistente: 'Essa inscrição não existe mais. Pede o link certo pro organizador.',
+          }[r] || 'Deu ruim. Tenta de novo.');
+        }
+      } catch (_) {
+        showError('Sem conexão. Confere a internet e tenta de novo.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Quero participar';
+      }
+    });
+  }
+
   // ---------- rotas ----------
   let organizerReady = false;
   function route() {
+    ['#organizer', '#reveal', '#broken', '#join'].forEach((s) => { $(s).hidden = true; });
+    const params = new URLSearchParams(location.search);
+    if (params.has('i')) {
+      $('#join').hidden = false;
+      initJoin(params.get('i'));
+      return;
+    }
+    if (params.has('o')) {
+      const id = params.get('o');
+      const codigo = location.hash.slice(1);
+      if (!UUID.test(id) || !ORG_CODE.test(codigo)) { $('#broken').hidden = false; return; }
+      connectOrganizer(id, codigo);
+    }
     const hash = location.hash.slice(1);
-    ['#organizer', '#reveal', '#broken'].forEach((s) => { $(s).hidden = true; });
     if (!hash) {
       document.title = 'Inimigo Oculto Insano';
       $('#organizer').hidden = false;

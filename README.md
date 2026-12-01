@@ -38,3 +38,31 @@ Abrir o `index.html` direto (file://) funciona pra testar, mas os links gerados 
    `https://SEU_USUARIO.github.io/inimigo-oculto-insano/`.
 
 Ao mudar arquivos, troque a versão `CACHE` em `sw.js` pra quem instalou o app receber a atualização.
+
+## Inscrição online (Supabase, plano grátis)
+
+O organizador cria um evento e recebe dois links:
+
+- **Link de inscrição** (`?i=ID`): vai no grupo. Cada um coloca nome e WhatsApp opcional. Ninguém vê a lista.
+- **Link do organizador** (`?o=ID#CÓDIGO`): só pra você. O código fica depois do `#`, então não vai pro servidor do GitHub. Abre a lista em outro aparelho.
+
+O sorteio e os links individuais continuam sem servidor, como antes. O Supabase só guarda as inscrições.
+
+### Segurança
+
+- As tabelas `eventos` e `inscricoes` têm RLS ligado e **nenhuma** política: a chave pública não lê nem grava nada direto.
+- Tudo passa pelas funções de [`supabase/schema.sql`](supabase/schema.sql): qualquer um pode `inscrever`, mas `listar_inscricoes` e `remover_inscricao` exigem o código do organizador.
+- O banco guarda só o hash SHA-256 do código.
+- No código do site vai só a URL do projeto e a chave pública (publishable / anon). **Nunca** a `secret` / `service_role`.
+- A lista do organizador atualiza a cada 5 segundos consultando a função, em vez de usar o Realtime do Supabase (que exigiria liberar leitura da tabela).
+
+### Configurar
+
+1. Crie uma conta em https://supabase.com e um projeto novo (plano Free, região South America / São Paulo).
+2. No projeto, abra **SQL Editor → New query**, cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
+3. Em **Project Settings → API Keys**, copie a **Publishable key** (ou a `anon` em "Legacy API keys"). Em **Project Settings → Data API**, copie a **Project URL**.
+4. Em `index.html`, preencha `SUPABASE_URL` e `SUPABASE_KEY`, suba a versão do `CACHE` em `sw.js` e publique.
+
+Sem essas duas constantes, o cartão "Inscrição online" fica escondido e o resto do app funciona igual.
+
+Projetos grátis do Supabase são pausados depois de um tempo sem uso. Se a inscrição parar de abrir, entre no painel e clique em **Restore project**.
